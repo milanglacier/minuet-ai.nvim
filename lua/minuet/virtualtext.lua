@@ -70,7 +70,7 @@ end
 ---@field choice? integer
 ---@field shown_choices? table<string, true>
 ---@field last_pos? integer[]
----@field last_tick? integer
+---@field last_line? string
 
 ---@param ctx minuet.VirtualtextSuggestionContext
 local function reset_ctx(ctx)
@@ -78,7 +78,7 @@ local function reset_ctx(ctx)
     ctx.choice = nil
     ctx.shown_choices = nil
     ctx.last_pos = nil
-    ctx.last_tick = nil
+    ctx.last_line = nil
 end
 
 local function stop_timer()
@@ -126,7 +126,7 @@ local function update_preview(ctx)
     end
 
     ctx.last_pos = api.nvim_win_get_cursor(0)
-    ctx.last_tick = api.nvim_buf_get_changedtick(0)
+    ctx.last_line = api.nvim_get_current_line()
 
     local show_on_completion_menu = require('minuet').config.virtualtext.show_on_completion_menu
     if not show_on_completion_menu and utils.completion_menu_visible() then
@@ -200,9 +200,7 @@ local function update_suggestion_on_typing(ctx)
         return false
     end
 
-    if
-        ctx.last_tick == api.nvim_buf_get_changedtick(0) and vim.deep_equal(ctx.last_pos, api.nvim_win_get_cursor(0))
-    then
+    if ctx.last_line == api.nvim_get_current_line() and vim.deep_equal(ctx.last_pos, api.nvim_win_get_cursor(0)) then
         return true
     end
 

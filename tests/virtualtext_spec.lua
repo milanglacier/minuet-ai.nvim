@@ -1,7 +1,7 @@
 local helpers = require 'tests.helpers'
 
 ---@param suggestions string[]
----@param keys string
+---@param keys string|string[] Keys to feed. Each later string is fed after Neovim has handled the earlier ones.
 ---@param open_popup? boolean
 local function accept_with_keys(suggestions, keys, open_popup)
     helpers.setup_root_config {
@@ -47,15 +47,29 @@ local function accept_with_keys(suggestions, keys, open_popup)
         end)
     end)
 
+    local key_groups = type(keys) == 'table' and keys or { keys }
+    local next_group = 2
+    -- <F11> feeds the next key group once Neovim has handled the earlier keys,
+    -- so autocmds such as TextChangedP can run in between.
+    vim.keymap.set('i', '<F11>', function()
+        vim.schedule(function()
+            local group = key_groups[next_group]
+            next_group = next_group + 1
+            local tail = key_groups[next_group] and '<F11>' or '<F9>'
+            vim.api.nvim_feedkeys(vim.keycode(group .. tail), 'm', false)
+        end)
+    end)
+
     local start = open_popup and 'i<F5><F10>' or 'i<F5>'
-    vim.api.nvim_feedkeys(vim.keycode(start .. keys .. '<F9>'), 'mxt!', false)
+    local tail = key_groups[2] and '<F11>' or '<F9>'
+    vim.api.nvim_feedkeys(vim.keycode(start .. key_groups[1] .. tail), 'mxt!', false)
 
     vim.api.nvim_clear_autocmds { group = virtualtext.augroup }
     if open_popup then
         vim.keymap.del('i', '<F10>')
         vim.o.completeopt = completeopt
     end
-    for _, key in ipairs { '<F5>', '<F6>', '<F7>', '<F8>', '<F9>' } do
+    for _, key in ipairs { '<F5>', '<F6>', '<F7>', '<F8>', '<F9>', '<F11>' } do
         vim.keymap.del('i', key)
     end
     helpers.delete_buffer(bufnr)
@@ -97,6 +111,16 @@ return {
         run = function()
             local result = accept_with_keys({ 'one two three' }, '<F6><F6>', true)
             helpers.expect_equal(result.lines, { 'one two ' })
+            helpers.expect_falsy(result.popup_visible)
+        end,
+    },
+    {
+        name = 'virtual text accepts the suggestion after typing in the native completion menu',
+        run = function()
+            local result = accept_with_keys({ 'one two three' }, { 'o', '<F8>' }, true)
+            helpers.expect_equal(result.lines, { 'one two three' })
+            helpers.expect_equal(result.cursor, { 1, 13 })
+            helpers.expect_falsy(result.visible)
             helpers.expect_falsy(result.popup_visible)
         end,
     },
