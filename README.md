@@ -15,6 +15,7 @@
     - [Deepseek deepseek-v4-flash](#deepseek-deepseek-v4-flash)
     - [Ollama Qwen-2.5-coder:7b](#ollama-qwen-25-coder7b)
     - [Llama.cpp Qwen-2.5-coder:1.5b](#llamacpp-qwen-25-coder15b)
+    - [Rapid-MLX Qwen3.5-4B (Apple Silicon)](#rapid-mlx-qwen35-4b-apple-silicon)
 - [Selecting a Provider or Model](#selecting-a-provider-or-model)
   - [Understanding Model Speed](#understanding-model-speed)
 - [Configuration](#configuration)
@@ -585,6 +586,49 @@ reflect the corresponding special tokens for your chosen model.
 
 For additional example bash scripts to run llama.cpp based on your local
 computing power, please refer to [recipes.md](./recipes.md).
+
+</details>
+
+### Rapid-MLX Qwen3.5-4B (Apple Silicon)
+
+<details>
+
+[Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) runs MLX models locally on
+Apple Silicon Macs with an OpenAI-compatible API.
+
+Install Rapid-MLX and start the server with `--port 8000` to keep the URL fixed.
+
+```bash
+brew install rapid-mlx
+rapid-mlx serve qwen3.5-4b-4bit --port 8000
+```
+
+```lua
+require('minuet').setup {
+    provider = 'openai_compatible',
+    n_completions = 1, -- recommend for local model for resource saving
+    context_window = 512,
+    provider_options = {
+        openai_compatible = {
+            -- Rapid-MLX needs no API key by default; any nonempty environment
+            -- variable works here.
+            api_key = 'TERM',
+            name = 'Rapid-MLX',
+            end_point = 'http://localhost:8000/v1/chat/completions',
+            model = 'qwen3.5-4b-4bit',
+            optional = {
+                max_tokens = 56,
+                top_p = 0.9,
+                -- disable thinking to avoid first token latency
+                reasoning_effort = 'none',
+            },
+        },
+    },
+}
+```
+
+Use the model name you passed to `rapid-mlx serve`, and run
+`curl http://localhost:8000/v1/models` to list the served model IDs.
 
 </details>
 
