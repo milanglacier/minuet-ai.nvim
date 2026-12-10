@@ -327,7 +327,7 @@ source rather than through LSP for two main reasons:
   Therefore, it's recommended to enable Minuet for automatic triggering using
   the `config.lsp.completion.enabled_auto_trigger_ft` setting.
 
-  For users who uses `LspAttach` event, it is recommeded to verify that the
+  For users who uses `LspAttach` event, it is recommended to verify that the
   server is not the Minuet server before enabling autotrigger. An example
   configuration is shown below:
 
@@ -952,7 +952,7 @@ provider_options = {
 ```
 
 The following configuration is not the default, but recommended to prevent
-request timeout from outputing too many tokens.
+request timeout from outputting too many tokens.
 
 ```lua
 provider_options = {
@@ -1054,7 +1054,7 @@ provider_options = {
 ```
 
 The following configuration is not the default, but recommended to prevent
-request timeout from outputing too many tokens.
+request timeout from outputting too many tokens.
 
 ```lua
 provider_options = {
@@ -1124,7 +1124,7 @@ provider_options = {
 ```
 
 The following configuration is not the default, but recommended to prevent
-request timeout from outputing too many tokens. You can also adjust the safety
+request timeout from outputting too many tokens. You can also adjust the safety
 settings following the example:
 
 ```lua
@@ -1283,7 +1283,7 @@ provider_options = {
 ```
 
 The following configuration is not the default, but recommended to prevent
-request timeout from outputing too many tokens.
+request timeout from outputting too many tokens.
 
 ```lua
 provider_options = {
@@ -2119,4 +2119,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 - [continue.dev](https://www.continue.dev): not a neovim plugin, but I find a lot LLM models from here.
 - [copilot.lua](https://github.com/zbirenbaum/copilot.lua): Reference for the virtual text frontend.
 - [llama.vim](https://github.com/ggml-org/llama.vim): Reference for CLI parameters used to launch the llama-cpp server.
-- [crates.nvim](https://github.com/saecki/crates.nvim): Reference for in-process LSP implemtation to provide completion.
+- [crates.nvim](https://github.com/saecki/crates.nvim): Reference for in-process LSP implementation to provide completion.
