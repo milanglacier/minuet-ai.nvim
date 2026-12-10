@@ -17,8 +17,6 @@ jobs:
         env:
           LUAROCKS_API_KEY: ${{ secrets.LUAROCKS_API_KEY }}
         with:
-          dependencies: |
-            plenary.nvim
           labels: |
             neovim
             minuet-ai.nvim
