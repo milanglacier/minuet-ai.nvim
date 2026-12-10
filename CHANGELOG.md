@@ -1,3 +1,23 @@
+# Version 0.11.0 (2026-12-10)
+
+## Features
+
+- Duet can now predict automatically after you stop typing. Enable it with
+  `duet.auto_trigger.auto_trigger_ft`, control it per buffer with
+  `:Minuet duet enable`, `:Minuet duet disable`, and `:Minuet duet toggle`.
+- New `accept_word` keymap for virtual text accepts the next word of a
+  suggestion.
+- Updated the default models for OpenAI and Claude, for both inline completion
+  and Duet.
+
+## Fixes
+
+- Virtual text: accepting a suggestion while the completion menu is open no
+  longer leaves the inserted text to be undone by the menu, and keys pressed in
+  quick succession are now applied in order.
+- Duet recent-edit history works on Windows machines without a `diff`
+  executable by falling back to `git diff --no-index`.
+
 # Version 0.10.0 (2026-07-31)
 
 ## Features
