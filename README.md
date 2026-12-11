@@ -12,6 +12,7 @@
   - [LLM Provider Examples](#llm-provider-examples)
     - [Openrouter deepseek-v4-flash](#openrouter-deepseek-v4-flash)
     - [Opencode Go deepseek-v4-flash](#opencode-go-deepseek-v4-flash)
+    - [MartLLM deepseek-v4-flash](#martllm-deepseek-v4-flash)
     - [Deepseek deepseek-v4-flash](#deepseek-deepseek-v4-flash)
     - [Ollama Qwen-2.5-coder:7b](#ollama-qwen-25-coder7b)
     - [Llama.cpp Qwen-2.5-coder:1.5b](#llamacpp-qwen-25-coder15b)
@@ -457,6 +458,39 @@ require('minuet').setup {
                 top_p = 0.9,
                 -- disable thinking to avoid first token latency
                 thinking = { type = 'disabled' },
+            },
+        },
+    },
+}
+```
+
+</details>
+
+### MartLLM deepseek-v4-flash
+
+<details>
+
+[MartLLM](https://martllm.com) serves many models through one
+OpenAI-compatible API key. Run `curl https://api.martllm.com/v1/models` to list
+the model IDs.
+
+```lua
+require('minuet').setup {
+    provider = 'openai_compatible',
+    request_timeout = 2.5,
+    throttle = 1500, -- Increase to reduce costs and avoid rate limits
+    debounce = 600, -- Increase to reduce costs and avoid rate limits
+    provider_options = {
+        openai_compatible = {
+            api_key = 'MARTLLM_API_KEY',
+            end_point = 'https://api.martllm.com/v1/chat/completions',
+            model = 'deepseek/deepseek-v4-flash',
+            name = 'MartLLM',
+            optional = {
+                max_tokens = 56,
+                top_p = 0.9,
+                -- disable thinking to avoid first token latency
+                reasoning_effort = 'none',
             },
         },
     },
