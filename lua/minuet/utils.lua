@@ -231,7 +231,10 @@ function M.make_cmp_context_from_lsp_params(params)
     if params.textDocument.uri == 'file://' then
         bufnr = 0
     else
-        bufnr = vim.uri_to_bufnr(params.textDocument.uri)
+        -- `vim.uri.to_buf` is only available in Neovim 0.13+.
+        ---@diagnostic disable-next-line: deprecated
+        local uri_to_buf = vim.uri and vim.uri.to_buf or vim.uri_to_bufnr
+        bufnr = uri_to_buf(params.textDocument.uri)
     end
 
     local row = params.position.line

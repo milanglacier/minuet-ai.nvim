@@ -329,7 +329,7 @@ M.request_handler.shutdown = function(_, _, callback, _)
 end
 
 ---@param dispatchers vim.lsp.rpc.Dispatchers
----@return vim.lsp.rpc.PublicClient
+---@return vim.lsp.rpc.Client
 function M.server(dispatchers)
     local closing = false
     return {
