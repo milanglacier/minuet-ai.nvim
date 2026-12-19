@@ -127,7 +127,7 @@ function M:get_completions(ctx, callback)
                 })
             end
             callback {
-                is_incomplete_forward = false,
+                is_incomplete_forward = true,
                 is_incomplete_backward = false,
                 items = items,
             }
