@@ -76,6 +76,10 @@ function M:get_completions(ctx, callback)
             -- avoiding the overwriting issue.
 
             data = vim.tbl_map(function(item)
+                -- Blink also replaces the keyword when the suggestion starts with punctuation or whitespace.
+                if ctx.bounds and item:find '^[%p%s]' and not item:find '^[_-]' then
+                    return ctx.line:sub(ctx.bounds.start_col, ctx.cursor[2]) .. item
+                end
                 return utils.prepend_to_complete_word(item, context.lines_before)
             end, data)
 
