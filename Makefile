@@ -9,7 +9,7 @@ test: typecheck
 	$(NVIM) --headless -u NONE -i NONE -n +"lua require('tests.run').run()"
 
 typecheck:
-	VIMRUNTIME="$(VIMRUNTIME)" $(LUA_LS) --check . --checklevel=Warning
+	VIMRUNTIME="$(VIMRUNTIME)" $(LUA_LS) --check . --configpath=scripts/luarc.json --checklevel=Warning
 
 benchmark:
 	$(NVIM) --headless -u NONE -i NONE --cmd "set noswapfile" +"luafile tests/duet_edits_bench.lua" +"qa!"
