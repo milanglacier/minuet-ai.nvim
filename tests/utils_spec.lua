@@ -183,4 +183,62 @@ return {
             helpers.expect_equal(rendered, '{{{b}}}', 'inserted values must not be rescanned or stripped')
         end,
     },
+    {
+        name = 'utils.prepend_typed_word prepends the typed word unless the item already starts with it',
+        run = function()
+            helpers.setup_root_config()
+
+            local utils = helpers.reload 'minuet.utils'
+
+            -- The item contains the typed word but does not start with it.
+            helpers.expect_equal(utils.prepend_typed_word('everse_x()', 'r'), 'reverse_x()')
+            helpers.expect_equal(utils.prepend_typed_word('ocal x = 1', 'l'), 'local x = 1')
+            helpers.expect_equal(utils.prepend_typed_word('eturn x', 'r'), 'return x')
+
+            helpers.expect_equal(utils.prepend_typed_word('llo', 'he'), 'hello')
+            helpers.expect_equal(utils.prepend_typed_word('hello', 'he'), 'hello')
+            helpers.expect_equal(utils.prepend_typed_word('é au lait', 'caf'), 'café au lait')
+            helpers.expect_equal(utils.prepend_typed_word('-1', 'x'), 'x-1')
+            helpers.expect_equal(utils.prepend_typed_word('foo', ''), 'foo')
+        end,
+    },
+    {
+        name = 'utils.prepend_typed_word keeps items that start with punctuation or whitespace',
+        run = function()
+            helpers.setup_root_config()
+
+            local utils = helpers.reload 'minuet.utils'
+
+            helpers.expect_equal(utils.prepend_typed_word('("hi")', 'print'), '("hi")')
+            helpers.expect_equal(utils.prepend_typed_word(' = 1', 'x'), ' = 1')
+            helpers.expect_equal(utils.prepend_typed_word('\nfunction foo()', 'end'), '\nfunction foo()')
+        end,
+    },
+    {
+        name = 'utils.prepend_typed_word prepends the typed word when the model rewrites it into a longer word',
+        run = function()
+            helpers.setup_root_config()
+
+            local utils = helpers.reload 'minuet.utils'
+
+            helpers.expect_equal(utils.prepend_typed_word('item_count = 0', 'count'), 'countitem_count = 0')
+        end,
+    },
+    {
+        name = 'utils.filter_text and utils.prepend_typed_word together turn a repeated line into its continuation',
+        run = function()
+            helpers.setup_root_config { provider = 'openai' }
+
+            local utils = helpers.reload 'minuet.utils'
+            local function complete(before, item, typed_word)
+                local filtered = utils.filter_text(item, { lines_before = 'x = 1\n' .. before, lines_after = '' })
+                return utils.prepend_typed_word(filtered, typed_word)
+            end
+
+            helpers.expect_equal(complete('local x = fo', 'local x = foo', 'fo'), 'foo')
+            helpers.expect_equal(complete('obj.na', 'obj.name', 'na'), 'name')
+            helpers.expect_equal(complete('rev', 'reverse()', 'rev'), 'reverse()')
+            helpers.expect_equal(complete('r', 'reverse()', 'r'), 'reverse()')
+        end,
+    },
 }

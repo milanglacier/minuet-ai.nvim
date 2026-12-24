@@ -450,25 +450,19 @@ function M.find_longest_match(a, b)
     return ''
 end
 
---- If the last word of b is not a substring of the first word of a,
---- And it there are no trailing spaces for b and no leading spaces for a,
---- prepend the last word of b to a.
----@param a string?
----@param b string?
----@return string?
-function M.prepend_to_complete_word(a, b)
-    if not a or not b then
-        return a
+--- Prepend the typed word to a completion item, so that accepting the item
+--- does not erase the word. The item is returned unchanged when it already
+--- starts with the word, or when it does not start with a word character.
+---@param item string
+---@param word string the part of the word before the cursor that the completion menu replaces
+---@return string
+function M.prepend_typed_word(item, word)
+    -- Bytes 128-255 belong to non-ASCII characters such as `é`.
+    if word == '' or vim.startswith(item, word) or not item:find '^[%w_%-\128-\255]' then
+        return item
     end
 
-    local last_word_b = b:match '[%w_-]+$'
-    local first_word_a = a:match '^[%w_-]+'
-
-    if last_word_b and first_word_a and not first_word_a:find(last_word_b, 1, true) then
-        a = last_word_b .. a
-    end
-
-    return a
+    return word .. item
 end
 
 ---Adjust indentation of lines based on direction

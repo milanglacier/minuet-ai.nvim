@@ -64,19 +64,15 @@ function M:get_completions(ctx, callback)
                 return
             end
 
-            -- HACK: workaround to address an undesired behavior: When using
-            -- completion with the cursor positioned mid-word, the partial word
-            -- under the cursor is erased.
-            -- Example: Current cursor position:
-            -- he|
-            -- (| represents the cursor)
-            -- If the completion item is "llo" and selected, "he" will be
-            -- removed from the buffer. To resolve this, we will determine
-            -- whether to prepend the last word to the completion items,
-            -- avoiding the overwriting issue.
+            -- Blink replaces the word before the cursor with the accepted
+            -- item. Example: with the cursor at `he|`, accepting the item
+            -- "llo" would leave only "llo". So we prepend the typed part of
+            -- the word to each item. Blink's own word range is used, so the
+            -- prepended text is exactly the text Blink replaces.
+            local typed_word = ctx.line:sub(ctx.bounds.start_col, ctx.cursor[2])
 
             data = vim.tbl_map(function(item)
-                return utils.prepend_to_complete_word(item, context.lines_before)
+                return utils.prepend_typed_word(item, typed_word)
             end, data)
 
             if config.add_single_line_entry then

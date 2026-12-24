@@ -130,14 +130,17 @@ M.request_handler['textDocument/completion'] = function(_, params, callback, not
             end
 
             -- The `blink.lua` comments explain the rationale for invoking
-            -- `prepend_to_complete_word`.
+            -- `prepend_typed_word`. LSP clients decide the replaced range
+            -- differently, so this is a best guess at the typed word.
+            local typed_word = context.lines_before:match '[%w_-]+$' or ''
+
             data = vim.tbl_map(function(item)
                 if config.lsp.completion.adjust_indentation then
                     -- FIXME: Refer to [neovim/neovim#32972] for the rationale behind this
                     -- operation.
                     item = utils.adjust_indentation(item, ctx.cursor_before_line, '-')
                 end
-                item = utils.prepend_to_complete_word(item, context.lines_before)
+                item = utils.prepend_typed_word(item, typed_word)
                 return item
             end, data)
 
